@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="An editorial research watchlist of less-obvious public companies with identifiable catalysts and risks." />
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml" />
+  <title>Top Opportunities | Thesis</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="nav-wrap">
+      <a class="brand" href="/">
+        <strong>Thesis</strong>
+        <span>Know Why You Own It.</span>
+      </a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/#reports">Reports</a>
+        <a href="/top-opportunities">Top Opportunities</a>
+        <a href="/how-to-invest">How to Invest</a>
+        <a href="/#framework">Framework</a>
+        <a href="/methodology">Methodology</a>
+        <a href="/#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="learn-hero opportunities-hero">
+      <div>
+        <p class="eyebrow">Editorial watchlist</p>
+        <h1>Top Opportunities</h1>
+        <p class="big">
+          A focused watchlist of less-obvious public companies selected for deeper research based on business quality, catalysts, valuation, and risk/reward.
+        </p>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="top-method-card">
+        <div>
+          <span class="ticker-pill">Method</span>
+          <h2>Not the obvious mega-cap list.</h2>
+          <p>
+            This page is designed to surface companies that may be overlooked compared with names like Apple, Microsoft, Nvidia, Tesla, or Amazon.
+            The list favors real businesses with identifiable catalysts, not hype-only trades. These selected scores now match the company report page for each ranked company.
+          </p>
+        </div>
+        <div class="method-rules">
+          <div><strong>Quality floor</strong><span>Business Quality should be at least 60.</span></div>
+          <div><strong>Opportunity focus</strong><span>Upside, catalysts, and risk/reward matter.</span></div>
+          <div><strong>Research first</strong><span>This is a research watchlist, not a recommendation to buy.</span></div>
+        </div>
+      </div>
+      <p class="review-stamp">Editorial ratings last reviewed: {{ last_reviewed }}. Rankings may change as prices, fundamentals, and catalysts change.</p>
+
+      <div class="opportunity-list">
+        {% for item in opportunities %}
+          <article class="opportunity-card">
+            <div class="opportunity-rank">#{{ item.rank }}</div>
+            <div class="opportunity-main">
+              <div class="opportunity-title-row">
+                <div>
+                  <span class="ticker-pill">{{ item.ticker }}</span>
+                  <h2>{{ item.name }}</h2>
+                  <p class="muted">{{ item.category }}</p>
+                </div>
+                <div class="opportunity-score-box">
+                  <span>Combined</span>
+                  <strong>{{ item.quality + item.opportunity }}/200</strong>
+                </div>
+              </div>
+
+              <div class="opportunity-ratings">
+                <div>
+                  <span>Business Quality</span>
+                  <strong>{{ item.quality }}/100</strong>
+                </div>
+                <div>
+                  <span>Opportunity</span>
+                  <strong>{{ item.opportunity }}/100</strong>
+                </div>
+                <div>
+                  <span>Status</span>
+                  <strong>{{ item.stance }}</strong>
+                </div>
+              </div>
+
+              <div class="opportunity-thesis-grid">
+                <section>
+                  <h3>Why it made the list</h3>
+                  <p>{{ item.why }}</p>
+                </section>
+                <section>
+                  <h3>What to watch</h3>
+                  <p>{{ item.watch }}</p>
+                </section>
+              </div>
+
+              <div class="opportunity-actions">
+                <a class="full-report-btn" href="/search?q={{ item.ticker }}">View {{ item.name }} Report</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <strong>Thesis</strong>
+      <span>Know Why You Own It.</span>
+    </div>
+    <div class="footer-links">
+      <a href="/methodology">Methodology</a>
+      <a href="/disclosures">Disclosures</a>
+      <span>Educational research only</span>
+    </div>
+  </footer>
+</body>
+</html>

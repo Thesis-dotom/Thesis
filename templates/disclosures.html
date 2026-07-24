@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Important disclosures and limitations for Thesis research." />
+  <title>Disclosures | Thesis</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="nav-wrap">
+      <a class="brand" href="/"><strong>Thesis</strong><span>Know Why You Own It.</span></a>
+      <nav><a href="/">Home</a><a href="/methodology">Methodology</a><a href="/disclosures">Disclosures</a></nav>
+    </div>
+  </header>
+  <main>
+    <section class="learn-hero">
+      <div>
+        <p class="eyebrow">Important information</p>
+        <h1>Disclosures</h1>
+        <p class="big">Use Thesis as a research starting point, not as a substitute for independent judgment or professional advice.</p>
+      </div>
+    </section>
+    <section class="container">
+      <div class="learn-content">
+        <section class="learn-section">
+          <h2>Educational research only</h2>
+          <p>Thesis does not provide personalized investment, legal, tax, or accounting advice. Nothing on the site is an offer, solicitation, or guarantee of performance.</p>
+        </section>
+        <section class="learn-section">
+          <h2>Data and accuracy</h2>
+          <p>Information may come from third-party public data sources and may be delayed, incomplete, or inaccurate. Users should verify important figures with SEC filings, company investor-relations materials, and other primary sources.</p>
+        </section>
+        <section class="learn-section">
+          <h2>Investment risk</h2>
+          <p>All investments involve risk, including loss of principal. A high rating does not guarantee that a stock will rise, and a low rating does not guarantee that it will fall.</p>
+          <p class="review-stamp">Disclosures last reviewed: {{ last_reviewed }}.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div><strong>Thesis</strong><span>Know Why You Own It.</span></div>
+    <div class="footer-links"><a href="/methodology">Methodology</a><a href="/disclosures">Disclosures</a><span>Educational research only</span></div>
+  </footer>
+</body>
+</html>

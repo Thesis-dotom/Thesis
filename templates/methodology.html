@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="How Thesis calculates and presents company research ratings." />
+  <title>Methodology | Thesis</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="nav-wrap">
+      <a class="brand" href="/"><strong>Thesis</strong><span>Know Why You Own It.</span></a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/top-opportunities">Top Opportunities</a>
+        <a href="/how-to-invest">How to Invest</a>
+        <a href="/methodology">Methodology</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="learn-hero">
+      <div>
+        <p class="eyebrow">Transparency</p>
+        <h1>Methodology</h1>
+        <p class="big">How Thesis separates business quality from investment opportunity and turns public data into a structured research report.</p>
+      </div>
+    </section>
+    <section class="container">
+      <div class="learn-content">
+        <section class="learn-section">
+          <span class="section-number">01</span>
+          <h2>Two ratings, two different questions</h2>
+          <div class="concept-grid">
+            <div><h3>Business Quality</h3><p>How strong is the company itself? This considers financial strength, growth, competitive position, catalysts, valuation, and risk management.</p></div>
+            <div><h3>Opportunity</h3><p>How attractive is the stock’s current setup? This considers upside, catalysts, expectations, execution probability, risk/reward, and momentum.</p></div>
+            <div><h3>Would We Invest?</h3><p>A rule-based research conclusion: combined score of at least 150, with Business Quality of at least 60.</p></div>
+          </div>
+        </section>
+        <section class="learn-section">
+          <span class="section-number">02</span>
+          <h2>Rating sources</h2>
+          <p><strong>Model-generated research ratings</strong> use available public market and financial data. Missing data receives neutral or conservative treatment.</p>
+          <p><strong>Editorial Top Opportunities ratings</strong> are selected research judgments used consistently across the watchlist and company report.</p>
+        </section>
+        <section class="learn-section">
+          <span class="section-number">03</span>
+          <h2>Limitations</h2>
+          <ul class="clean-list">
+            <li>Market data can be delayed, incomplete, or temporarily unavailable.</li>
+            <li>Automated scoring cannot fully evaluate management quality, product risk, regulation, or competitive changes.</li>
+            <li>Analyst targets are estimates, not promises.</li>
+            <li>Ratings can become outdated when prices or company fundamentals change.</li>
+          </ul>
+          <p class="review-stamp">Methodology last reviewed: {{ last_reviewed }}.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div><strong>Thesis</strong><span>Know Why You Own It.</span></div>
+    <div class="footer-links"><a href="/methodology">Methodology</a><a href="/disclosures">Disclosures</a><span>Educational research only</span></div>
+  </footer>
+</body>
+</html>

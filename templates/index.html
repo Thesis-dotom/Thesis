@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="View Report public companies through clear business-quality, opportunity, valuation, and risk analysis." />
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml" />
+  <title>Thesis | Company Research and Investment Analysis</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="nav-wrap">
+      <a class="brand" href="/">
+        <strong>Thesis</strong>
+        <span>Know Why You Own It.</span>
+      </a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="#reports">Reports</a>
+        <a href="/top-opportunities">Top Opportunities</a>
+        <a href="/how-to-invest">How to Invest</a>
+        <a href="#framework">Framework</a>
+        <a href="/methodology">Methodology</a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-card">
+        <p class="eyebrow">Company research platform</p>
+        <h1>Research a company before you invest.</h1>
+        <p class="big">
+          Thesis brings company fundamentals, opportunity, valuation, catalysts, and risk into one focused research report.
+        </p>
+
+        <form class="search-box autocomplete-form" action="/search" method="get">
+          <div class="autocomplete-wrap">
+            <input id="company-search" name="q" aria-label="Search by company name or ticker" value="{{ query }}" autocomplete="off" placeholder="Try Apple, Nvidia, Microsoft, Tesla, GM..." />
+            <div id="suggestions" class="suggestions-panel" role="listbox" aria-label="Company suggestions" hidden></div>
+          </div>
+          <button type="submit">Research</button>
+        </form>
+
+        <p class="small-note">
+          Search by company name or ticker. Select a suggestion for the most reliable match.
+        </p>
+      </div>
+
+      <aside class="side-card">
+        <h2>How Thesis evaluates a company</h2>
+        <p>
+          The report separates the strength of the business from the attractiveness of the current investment opportunity.
+        </p>
+        <div class="mini-metric">
+          <span>Investment threshold</span>
+          <strong>150+ combined</strong>
+        </div>
+        <div class="mini-metric">
+          <span>Minimum quality</span>
+          <strong>60/100</strong>
+        </div>
+      </aside>
+    </section>
+
+
+
+    <section class="container">
+      <div class="opportunity-callout">
+        <div>
+          <span class="ticker-pill">Research list</span>
+          <h2>See our Top Opportunities.</h2>
+          <p>
+            A ranked list of less-obvious companies worth researching, focused on quality, catalysts, upside, and risk/reward.
+          </p>
+        </div>
+        <a class="full-report-btn" href="/top-opportunities">View Top Opportunities</a>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="education-callout">
+        <div>
+          <span class="ticker-pill">New</span>
+          <h2>Learn the investment process behind the ratings.</h2>
+          <p>
+            The How to Invest page explains how to evaluate a company, manage risk, understand common investing terms, and know why you own a stock.
+          </p>
+        </div>
+        <a class="full-report-btn" href="/how-to-invest">Open How to Invest</a>
+      </div>
+    </section>
+
+    <section id="reports" class="container">
+      {% if error %}
+        <div class="alert">{{ error }}</div>
+      {% endif %}
+
+      {% if report %}
+        <article class="report">
+          <div class="report-top">
+            <div>
+              <span class="ticker-pill">{{ report.symbol }}</span>
+              <h2>{{ report.name }}</h2>
+              <p class="muted">{{ report.sector }} · {{ report.industry }}</p>
+            </div>
+            <div class="price-box">
+              <span>Current Price</span>
+              <strong>{{ report.price|fmt_money }}</strong>
+              <small>{{ report.day_change_pct|fmt_pct }} today</small>
+            </div>
+          </div>
+
+          <p class="data-warning">{{ report.data_warning }}</p>
+
+          {% if report.rating_source %}
+            <p class="rating-source">
+              {{ report.rating_source }}
+              {% if report.top_opportunity_rank %}
+                · Ranked #{{ report.top_opportunity_rank }} on Top Opportunities
+              {% endif %}
+            </p>
+          {% endif %}
+
+
+          <div class="rating-grid">
+            <div class="rating-card">
+              <span>Business Quality Rating</span>
+              <div class="rating-number">{{ report.business_quality }}/100</div>
+              <div class="label">{{ report.business_label }}</div>
+            </div>
+            <div class="rating-card">
+              <span>Opportunity Rating</span>
+              <div class="rating-number">{{ report.opportunity }}/100</div>
+              <div class="label">{{ report.opportunity_label }}</div>
+            </div>
+          </div>
+
+          <section class="decision-card {{ report.decision.class }}">
+            <div>
+              <span class="decision-label">Would We Invest?</span>
+              <h3>{{ report.decision.answer }}</h3>
+              <p>{{ report.decision.reason }}</p>
+            </div>
+            <div class="combined-score">
+              <span>Combined Score</span>
+              <strong>{{ report.decision.combined }}/200</strong>
+            </div>
+          </section>
+
+          <section class="quick-thesis">
+            <h3>Quick Thesis</h3>
+            <p>{{ report.thesis }}</p>
+            <a class="full-report-btn" href="#full-report">View Full Report</a>
+          </section>
+
+          <section class="metrics-grid">
+            <div><span>Market Cap</span><strong>{{ report.market_cap|fmt_money }}</strong></div>
+            <div><span>Trailing P/E</span><strong>{{ report.trailing_pe|fmt_num }}</strong></div>
+            <div><span>Forward P/E</span><strong>{{ report.forward_pe|fmt_num }}</strong></div>
+            <div><span>PEG</span><strong>{{ report.peg|fmt_num }}</strong></div>
+            <div><span>Revenue Growth</span><strong>{{ report.revenue_growth_pct|fmt_pct }}</strong></div>
+            <div><span>Profit Margin</span><strong>{{ report.profit_margin_pct|fmt_pct }}</strong></div>
+            <div><span>ROE</span><strong>{{ report.roe_pct|fmt_pct }}</strong></div>
+            <div><span>Target Upside</span><strong>{{ report.target_upside_pct|fmt_pct }}</strong></div>
+          </section>
+
+          <div class="breakdowns">
+            <div class="break-card">
+              <h3>Business Quality Breakdown</h3>
+              {% for name, score, max_score in report.business_breakdown %}
+                <div class="score-row">
+                  <span>{{ name }}</span>
+                  <strong>{{ score }}/{{ max_score }}</strong>
+                  <div class="bar"><div class="fill" style="width: {{ (score / max_score * 100)|round }}%"></div></div>
+                </div>
+              {% endfor %}
+            </div>
+
+            <div class="break-card">
+              <h3>Opportunity Breakdown</h3>
+              {% for name, score, max_score in report.opportunity_breakdown %}
+                <div class="score-row">
+                  <span>{{ name }}</span>
+                  <strong>{{ score }}/{{ max_score }}</strong>
+                  <div class="bar"><div class="fill" style="width: {{ (score / max_score * 100)|round }}%"></div></div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <section class="report-section">
+            <h3>Why We Like It</h3>
+            <ul>
+              {% for item in report.why_like %}
+                <li>{{ item }}</li>
+              {% endfor %}
+            </ul>
+          </section>
+
+          <section class="report-section">
+            <h3>Risk Management</h3>
+            <ul>
+              {% for item in report.risks %}
+                <li>{{ item }}</li>
+              {% endfor %}
+            </ul>
+          </section>
+
+          <section class="report-section">
+            <h3>What Could Change Our Opinion</h3>
+            <ul>
+              {% for item in report.change_opinion %}
+                <li>{{ item }}</li>
+              {% endfor %}
+            </ul>
+          </section>
+
+          <section id="full-report" class="full-report">
+            <div class="full-report-header">
+              <span class="ticker-pill">Deep Dive</span>
+              <h2>Full Thesis Report</h2>
+              <p class="muted">This section is intentionally lower on the page so the main report stays clean.</p>
+            </div>
+
+            <div class="deep-grid">
+              <article>
+                <h3>Company Overview</h3>
+                <p>{{ report.full_report.overview }}</p>
+              </article>
+
+              <article>
+                <h3>Bull Case</h3>
+                <ul>
+                  {% for item in report.full_report.bull_case %}
+                    <li>{{ item }}</li>
+                  {% endfor %}
+                </ul>
+              </article>
+
+              <article>
+                <h3>Bear Case</h3>
+                <ul>
+                  {% for item in report.full_report.bear_case %}
+                    <li>{{ item }}</li>
+                  {% endfor %}
+                </ul>
+              </article>
+
+              <article>
+                <h3>What We’re Watching</h3>
+                <ul>
+                  {% for item in report.full_report.watching %}
+                    <li>{{ item }}</li>
+                  {% endfor %}
+                </ul>
+              </article>
+            </div>
+          </section>
+        </article>
+      {% else %}
+        <div class="empty-state">
+          <h2>Start with a search.</h2>
+          <p>
+            Type a ticker or company name above. Thesis will generate a preliminary score and report.
+          </p>
+        </div>
+      {% endif %}
+    </section>
+
+    <section id="framework" class="container">
+      <div class="section-card">
+        <h2>Scoring Framework</h2>
+        <p class="section-lead">
+          Thesis separates business quality from opportunity. The “Would We Invest?” rule requires a combined score of 150+ and Business Quality of at least 60.
+        </p>
+
+        <div class="rubric-grid">
+          <div class="framework-card">
+            <h3>Business Quality Rating</h3>
+            <ul>
+              <li>Financial Strength — 30</li>
+              <li>Growth Potential — 20</li>
+              <li>Competitive Position — 15</li>
+              <li>Catalysts & Opportunities — 15</li>
+              <li>Valuation — 10</li>
+              <li>Risk Management — 10</li>
+            </ul>
+          </div>
+
+          <div class="framework-card">
+            <h3>Opportunity Rating</h3>
+            <ul>
+              <li>Upside Potential — 25</li>
+              <li>Catalyst Strength — 20</li>
+              <li>Expectations Gap — 15</li>
+              <li>Execution Probability — 15</li>
+              <li>Risk/Reward Balance — 15</li>
+              <li>Timing & Momentum — 10</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="container">
+      <div class="section-card">
+        <h2>About This Prototype</h2>
+        <p>
+          Thesis is designed to make company research clearer and more structured. Ratings are analytical estimates, not guarantees or personalized recommendations.
+        </p>
+        <p class="disclaimer">
+          This is an educational prototype. It uses public market data through a non-official wrapper and should not be treated as financial advice.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <strong>Thesis</strong>
+      <span>Know Why You Own It.</span>
+    </div>
+    <div class="footer-links">
+      <a href="/methodology">Methodology</a>
+      <a href="/disclosures">Disclosures</a>
+      <span>Educational research only</span>
+    </div>
+  </footer>
+
+  <script>
+    const searchInput = document.getElementById("company-search");
+    const suggestionsPanel = document.getElementById("suggestions");
+
+    let activeSuggestion = -1;
+    let currentSuggestions = [];
+
+    function hideSuggestions() {
+      suggestionsPanel.hidden = true;
+      suggestionsPanel.innerHTML = "";
+      activeSuggestion = -1;
+      currentSuggestions = [];
+    }
+
+    function renderSuggestions(items) {
+      currentSuggestions = items || [];
+      activeSuggestion = -1;
+
+      if (!currentSuggestions.length) {
+        hideSuggestions();
+        return;
+      }
+
+      suggestionsPanel.innerHTML = "";
+      currentSuggestions.forEach((item, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "suggestion-item";
+        button.textContent = item.name;
+        button.addEventListener("click", () => {
+          // Show company names in autocomplete, but search by ticker when available.
+          // This prevents name-search mismatches like Modine Manufacturing returning the wrong company.
+          const query = item.symbol || item.name;
+          searchInput.value = item.name;
+          hideSuggestions();
+          window.location.href = `/search?q=${encodeURIComponent(query)}`;
+        });
+        suggestionsPanel.appendChild(button);
+      });
+
+      suggestionsPanel.hidden = false;
+    }
+
+    let suggestionTimer = null;
+
+    if (searchInput && suggestionsPanel) {
+      const searchForm = searchInput.form;
+      const searchButton = searchForm.querySelector("button[type='submit']");
+
+      searchForm.addEventListener("submit", () => {
+        searchButton.disabled = true;
+        searchButton.textContent = "Researching…";
+      });
+      searchInput.addEventListener("input", () => {
+        const query = searchInput.value.trim();
+
+        clearTimeout(suggestionTimer);
+
+        if (query.length < 2) {
+          hideSuggestions();
+          return;
+        }
+
+        suggestionTimer = setTimeout(async () => {
+          try {
+            const response = await fetch(`/api/suggest?q=${encodeURIComponent(query)}`);
+            const data = await response.json();
+            renderSuggestions(data);
+          } catch (error) {
+            hideSuggestions();
+          }
+        }, 180);
+      });
+
+      searchInput.addEventListener("keydown", (event) => {
+        const buttons = Array.from(suggestionsPanel.querySelectorAll(".suggestion-item"));
+
+        if (suggestionsPanel.hidden || !buttons.length) {
+          return;
+        }
+
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          activeSuggestion = (activeSuggestion + 1) % buttons.length;
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          activeSuggestion = (activeSuggestion - 1 + buttons.length) % buttons.length;
+        } else if (event.key === "Enter" && activeSuggestion >= 0) {
+          event.preventDefault();
+          buttons[activeSuggestion].click();
+          return;
+        } else if (event.key === "Escape") {
+          hideSuggestions();
+          return;
+        }
+
+        buttons.forEach((button, index) => {
+          button.classList.toggle("active", index === activeSuggestion);
+        });
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!searchInput.contains(event.target) && !suggestionsPanel.contains(event.target)) {
+          hideSuggestions();
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>
