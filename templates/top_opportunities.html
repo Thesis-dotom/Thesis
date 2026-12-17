@@ -1,124 +1,29 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="An editorial research watchlist of less-obvious public companies with identifiable catalysts and risks." />
-  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml" />
-  <title>Top Opportunities | Thesis</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
-</head>
-<body>
-  <header class="topbar">
-    <div class="nav-wrap">
-      <a class="brand" href="/">
-        <strong>Thesis</strong>
-        <span>Know Why You Own It.</span>
-      </a>
-      <nav>
-        <a href="/">Home</a>
-        <a href="/#reports">Reports</a>
-        <a href="/top-opportunities">Top Opportunities</a>
-        <a href="/how-to-invest">How to Invest</a>
-        <a href="/#framework">Framework</a>
-        <a href="/methodology">Methodology</a>
-        <a href="/#about">About</a>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <section class="learn-hero opportunities-hero">
-      <div>
-        <p class="eyebrow">Editorial watchlist</p>
-        <h1>Top Opportunities</h1>
-        <p class="big">
-          A focused watchlist of less-obvious public companies selected for deeper research based on business quality, catalysts, valuation, and risk/reward.
-        </p>
-      </div>
-    </section>
-
-    <section class="container">
-      <div class="top-method-card">
-        <div>
-          <span class="ticker-pill">Method</span>
-          <h2>Not the obvious mega-cap list.</h2>
-          <p>
-            This page is designed to surface companies that may be overlooked compared with names like Apple, Microsoft, Nvidia, Tesla, or Amazon.
-            The list favors real businesses with identifiable catalysts, not hype-only trades. These selected scores now match the company report page for each ranked company.
-          </p>
-        </div>
-        <div class="method-rules">
-          <div><strong>Quality floor</strong><span>Business Quality should be at least 60.</span></div>
-          <div><strong>Opportunity focus</strong><span>Upside, catalysts, and risk/reward matter.</span></div>
-          <div><strong>Research first</strong><span>This is a research watchlist, not a recommendation to buy.</span></div>
-        </div>
-      </div>
-      <p class="review-stamp">Editorial ratings last reviewed: {{ last_reviewed }}. Rankings may change as prices, fundamentals, and catalysts change.</p>
-
-      <div class="opportunity-list">
-        {% for item in opportunities %}
-          <article class="opportunity-card">
-            <div class="opportunity-rank">#{{ item.rank }}</div>
-            <div class="opportunity-main">
-              <div class="opportunity-title-row">
-                <div>
-                  <span class="ticker-pill">{{ item.ticker }}</span>
-                  <h2>{{ item.name }}</h2>
-                  <p class="muted">{{ item.category }}</p>
-                </div>
-                <div class="opportunity-score-box">
-                  <span>Combined</span>
-                  <strong>{{ item.quality + item.opportunity }}/200</strong>
-                </div>
-              </div>
-
-              <div class="opportunity-ratings">
-                <div>
-                  <span>Business Quality</span>
-                  <strong>{{ item.quality }}/100</strong>
-                </div>
-                <div>
-                  <span>Opportunity</span>
-                  <strong>{{ item.opportunity }}/100</strong>
-                </div>
-                <div>
-                  <span>Status</span>
-                  <strong>{{ item.stance }}</strong>
-                </div>
-              </div>
-
-              <div class="opportunity-thesis-grid">
-                <section>
-                  <h3>Why it made the list</h3>
-                  <p>{{ item.why }}</p>
-                </section>
-                <section>
-                  <h3>What to watch</h3>
-                  <p>{{ item.watch }}</p>
-                </section>
-              </div>
-
-              <div class="opportunity-actions">
-                <a class="full-report-btn" href="/search?q={{ item.ticker }}">View {{ item.name }} Report</a>
-              </div>
-            </div>
-          </article>
-        {% endfor %}
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div>
-      <strong>Thesis</strong>
-      <span>Know Why You Own It.</span>
-    </div>
-    <div class="footer-links">
-      <a href="/methodology">Methodology</a>
-      <a href="/disclosures">Disclosures</a>
-      <span>Educational research only</span>
-    </div>
-  </footer>
-</body>
-</html>
+{% extends 'base.html' %}{% block title %}Top Opportunities | Thesis{% endblock %}
+{% block content %}
+<section class="learn-hero"><div><p class="eyebrow">Weekly company research</p><h1>Top Opportunities</h1><p class="big">Explore the full research list. Compare financial quality and valuation, then decide what deserves a deeper look.</p></div></section>
+<section class="container section-stack">
+{% if snapshot %}
+<div class="snapshot-strip"><div><strong>Updated {{ snapshot.generated_at|date_label }}</strong><span>Scheduled weekly on Sunday · Model {{ snapshot.model_version }}</span></div><div><strong>{{ snapshot.complete_count }}/{{ snapshot.universe_count }}</strong><span>companies have both complete scores</span></div><a href="/data-status">Check data status →</a></div>
+{% if snapshot.archived_eps_count %}<p class="data-warning">{{ snapshot.archived_eps_count }} reports use previously downloaded EPS. The original dates appear in each report. <a href="/methodology#eps">See matching rules</a></p>{% endif %}
+{% if stale %}<div class="alert" role="status">Refresh overdue. These are historical research results from the date shown above.</div>{% endif %}
+{% if snapshot.model_version != current_model %}<div class="alert">Historical model {{ snapshot.model_version }}. These scores are not comparable with the current model.</div>{% endif %}
+<div class="research-tabs" aria-label="Research views">
+{% for key,label in [('all','All rated companies'),('screen','Screen matches'),('watchlist','Quality watchlist'),('partial','Partial data'),('excluded','Unrated')] %}
+<a class="{% if view==key %}active{% endif %}" {% if view==key %}aria-current="page"{% endif %} href="{{ url_for('top_opportunities',view=key,snapshot=snapshot.id) }}">{{ label }} <span>{{ counts[key] }}</span></a>{% endfor %}
+</div>
+<p class="view-explanation">{% if view=='all' %}Every company with at least one valid score remains available. Complete pairs are ranked by combined score by default; partial scores follow. {% elif view=='screen' %}Companies meeting the provisional Quality ≥60 and combined ≥150 rules. These are research priorities, not buy recommendations.{% elif view=='watchlist' %}Quality ≥70, without a complete qualifying screen result. Valuation and any missing inputs still need attention.{% elif view=='partial' %}One score is available. Missing inputs for the other score are listed in the company report.{% else %}Companies without a valid score, plus unsupported businesses. Reasons are shown rather than assigning substitute points.{% endif %}</p>
+<form method="get" class="filter-form panel">
+<input type="hidden" name="snapshot" value="{{ snapshot.id }}"><input type="hidden" name="view" value="{{ view }}">
+<label>Sector<select name="sector"><option value="">All sectors</option>{% for option in sectors %}<option value="{{ option }}" {% if sector==option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+<label>Company size<select name="size"><option value="">All sizes</option><option value="small" {% if size=='small' %}selected{% endif %}>Under $2B</option><option value="mid" {% if size=='mid' %}selected{% endif %}>$2B–$10B</option><option value="large" {% if size=='large' %}selected{% endif %}>$10B+</option></select></label>
+{% if view!='excluded' %}<label>Sort by<select name="sort">{% for key,label in [('combined','Combined score'),('quality','Quality'),('opportunity','Opportunity'),('name','Company name')] %}<option value="{{ key }}" {% if sort==key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
+<button type="submit">Apply filters</button></form>
+<div class="results-heading"><h2>{{ total }} companies</h2><span class="muted">Page {{ page }}</span></div>
+{% if view=='excluded' %}<div class="section-stack">{% for item in items %}<article class="panel"><span class="ticker-pill">{{ item.symbol }}</span><h3>{{ item.name }}</h3><p>{{ item.reason }}</p>{% if item.missing %}<details><summary>Missing inputs</summary><ul>{% for missing in item.missing %}<li>{{ missing }}</li>{% endfor %}</ul></details>{% endif %}{% if item.has_report %}<p><a href="{{ url_for('search',q=item.symbol,snapshot=snapshot.id) }}">Review available data →</a></p>{% endif %}</article>{% else %}<div class="panel">No unrated companies match these filters.</div>{% endfor %}</div>
+{% else %}{% include 'partials/company_table.html' %}{% endif %}
+<div class="pagination">{% if page>1 %}<a class="secondary-report-btn" href="{{ url_for('top_opportunities',page=page-1,snapshot=snapshot.id,sector=sector,size=size,view=view,sort=sort) }}">Previous companies</a>{% endif %}{% if has_more %}<a class="full-report-btn" href="{{ url_for('top_opportunities',page=page+1,snapshot=snapshot.id,sector=sector,size=size,view=view,sort=sort) }}">Show more companies</a>{% else %}<span>End of results for this view.</span>{% endif %}</div>
+<details class="panel"><summary>Universe, peer comparisons and limits</summary><p>Only this configured, manually selected universe is covered. It includes smaller research candidates and larger reference companies. It is not a representative market index.</p><p>{{ snapshot.universe|join(', ') }}</p><p>Peer-sensitive factors require at least eight other companies with usable observations. Industry peers are preferred; a broader sector group is used when necessary and disclosed in the report. Weights and thresholds remain provisional.</p></details>
+{% if snapshot.removed %}<details class="panel"><summary>Changes to the screen-match list</summary><ul>{% for item in snapshot.removed %}<li>{{ item.symbol }}: {{ item.reason }}</li>{% endfor %}</ul></details>{% endif %}
+{% else %}<div class="alert" role="status">Weekly research is not available yet. Results appear after a refresh passes the data checks.</div>{% endif %}
+<div class="inline-callout"><div><h2>Make the research list yours.</h2><p>Find companies matching your interests.</p></div><div class="form-actions"><a class="full-report-btn" href="/discover">Find a company</a></div></div>
+</section>{% endblock %}

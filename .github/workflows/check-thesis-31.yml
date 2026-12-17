@@ -1,0 +1,69 @@
+name: Verify Thesis web release
+on:
+  push:
+    branches: [check-thesis-31]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: pip install -r requirements.txt pytest
+      - name: Get the verified public research files
+        run: |
+          mkdir -p data/history
+          base="https://raw.githubusercontent.com/Thesis-dotom/ThesisRailway/4eac9eee65d2fece226ed80a27684e2f31ce0202/data"
+          curl -fsSL --retry 3 "$base/recommendations.json" -o data/recommendations.json
+          curl -fsSL --retry 3 "$base/company_directory.json" -o data/company_directory.json
+          test "$(git hash-object data/recommendations.json)" = "3ead339438cbce256fbad351c14f10b812958561"
+          test "$(git hash-object data/company_directory.json)" = "3a08861434f987a091cafc98d45c21eed3a526ff"
+          cp data/recommendations.json data/history/20261214T111533-4806.json
+      - run: python validate.py
+      - run: python -m pytest -q
+      - run: node --test tests/test_search_ui.cjs
+      - name: Check public pages, company links and feed
+        run: |
+          python - <<'PY'
+          from app import app
+          from recommendations import load_snapshot
+          from weekly_feed import _download
+          import json
+          site = app.test_client()
+          health = site.get('/health').get_json()
+          print(health)
+          assert health['version'] == '1.4.0' and health['model_version'] == '3.1'
+          status = site.get('/data-status').get_json()
+          print(status)
+          assert status['complete_count'] == 102 and status['recommendation_count'] == 9
+          snapshot = load_snapshot()
+          assert _download()['id'] == snapshot['id']
+          for url in ('/', '/methodology', '/discover', '/discover?minimum_quality=60', '/top-opportunities',
+                      '/top-opportunities?view=screen', '/top-opportunities?view=partial', '/how-to-invest',
+                      '/disclosures', '/api/suggest?q=Modine', '/search?q=Modine', '/sources/MOD'):
+              resp = site.get(url)
+              assert resp.status_code == 200, url
+              assert b'/suggest-company' not in resp.data and b'/admin/login' not in resp.data
+          for symbol, row in snapshot['reports'].items():
+              resp = site.get('/search', query_string={'q':symbol, 'snapshot':snapshot['id']})
+              assert resp.status_code == 200, symbol
+              assert (b'Diluted EPS comes from' in resp.data) == bool(row.get('eps_source_at')), symbol
+          print('All 109 pinned report links and source labels verified')
+          PY
+          PORT=8090 gunicorn app:app &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8090/health
+          curl -fsS http://127.0.0.1:8090/methodology > /dev/null
+      - name: Bundle the verified public research
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/history/20261214T111533-4806.json data/recommendations.json data/company_directory.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Bundle pinned December 14 public research and search directory"
+          git push origin HEAD:check-thesis-31

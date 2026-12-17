@@ -1,67 +1,28 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="How Thesis calculates and presents company research ratings." />
-  <title>Methodology | Thesis</title>
-  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
-</head>
-<body>
-  <header class="topbar">
-    <div class="nav-wrap">
-      <a class="brand" href="/"><strong>Thesis</strong><span>Know Why You Own It.</span></a>
-      <nav>
-        <a href="/">Home</a>
-        <a href="/top-opportunities">Top Opportunities</a>
-        <a href="/how-to-invest">How to Invest</a>
-        <a href="/methodology">Methodology</a>
-      </nav>
-    </div>
-  </header>
-  <main>
-    <section class="learn-hero">
-      <div>
-        <p class="eyebrow">Transparency</p>
-        <h1>Methodology</h1>
-        <p class="big">How Thesis separates business quality from investment opportunity and turns public data into a structured research report.</p>
-      </div>
-    </section>
-    <section class="container">
-      <div class="learn-content">
-        <section class="learn-section">
-          <span class="section-number">01</span>
-          <h2>Two ratings, two different questions</h2>
-          <div class="concept-grid">
-            <div><h3>Business Quality</h3><p>How strong is the company itself? This considers financial strength, growth, competitive position, catalysts, valuation, and risk management.</p></div>
-            <div><h3>Opportunity</h3><p>How attractive is the stock’s current setup? This considers upside, catalysts, expectations, execution probability, risk/reward, and momentum.</p></div>
-            <div><h3>Would We Invest?</h3><p>A rule-based research conclusion: combined score of at least 150, with Business Quality of at least 60.</p></div>
-          </div>
-        </section>
-        <section class="learn-section">
-          <span class="section-number">02</span>
-          <h2>Rating sources</h2>
-          <p><strong>Model-generated research ratings</strong> use available public market and financial data. Missing data receives neutral or conservative treatment.</p>
-          <p><strong>Editorial Top Opportunities ratings</strong> are selected research judgments used consistently across the watchlist and company report.</p>
-        </section>
-        <section class="learn-section">
-          <span class="section-number">03</span>
-          <h2>Limitations</h2>
-          <ul class="clean-list">
-            <li>Market data can be delayed, incomplete, or temporarily unavailable.</li>
-            <li>Automated scoring cannot fully evaluate management quality, product risk, regulation, or competitive changes.</li>
-            <li>Analyst targets are estimates, not promises.</li>
-            <li>Ratings can become outdated when prices or company fundamentals change.</li>
-          </ul>
-          <p class="review-stamp">Methodology last reviewed: {{ last_reviewed }}.</p>
-        </section>
-      </div>
-    </section>
-  </main>
-  <footer class="site-footer">
-    <div><strong>Thesis</strong><span>Know Why You Own It.</span></div>
-    <div class="footer-links"><a href="/methodology">Methodology</a><a href="/disclosures">Disclosures</a><span>Educational research only</span></div>
-  </footer>
-</body>
-</html>
+{% extends 'base.html' %}{% block title %}Methodology | Thesis{% endblock %}{% block content %}
+<section class="learn-hero"><div><p class="eyebrow">Model {{ current_model }} · Provisional research rules</p><h1>Understand the score.</h1><p class="big">Separate financial-quality and relative-valuation scores, with dated inputs and visible limitations.</p></div></section>
+<section class="container section-stack">
+<article class="panel"><h2>Research remains open</h2><p>All companies with at least one usable score appear in the research list. A low score does not mean a company is unsuitable for every investor. Scores are neither probabilities nor expected returns.</p><ul><li><strong>Screen match:</strong> Quality ≥60 and combined ≥150, with both scores complete.</li><li><strong>Quality watchlist:</strong> Quality ≥70 and outside the strict screen, including companies with incomplete valuation data.</li><li><strong>Partial data:</strong> exactly one complete score. No combined score is invented.</li><li><strong>Unrated:</strong> neither score can be completed, or a separate sector model is required. Reasons stay visible.</li></ul><p>These thresholds and weights are provisional. They have not been validated by a historical investment-performance backtest. A new model version is not directly comparable with earlier scores.</p></article>
+<article class="panel" id="eps"><h2>What changes at 15% earnings growth?</h2>
+<p>Annualized diluted earnings per share (EPS) growth counts once, in Quality. Between 0% and 25%, each percentage point adds 0.60 points. At 25% the factor reaches its 15-point cap. Opportunity uses valuation yields and gives no extra credit for growth.</p>
+<div class="table-scroll"><table><thead><tr><th>Annual EPS growth</th><th>Quality points from growth</th></tr></thead>
+<tbody>{% for rate, pts in growth_examples %}<tr><td>{{ rate }}%</td><td>{{ pts|score_text }} / 15</td></tr>{% endfor %}</tbody></table></div>
+<p>The screen and rankings use the full scores. The site rounds only for display. A total of 149.9965 appears as &lt;150 and falls short of the cutoff. Rounding can make the displayed parts differ slightly from the total.</p>
+<h3>If the provider omits EPS</h3><p>If all three years of diluted EPS and share counts are absent, we can reuse a complete EPS series downloaded within the previous 90 days. The company, exchange, currency and fiscal dates must match. We also require identical revenue, operating income, net income, equity, free cash flow, cash and debt for each year. The report keeps the original download date. A mismatch leaves the growth factor unscored.</p></article>
+<article class="panel"><h2>Quality · 100 points</h2><div class="table-scroll"><table><thead><tr><th>Factor</th><th>Weight</th><th>Rule</th></tr></thead><tbody>
+<tr><td>Operating return on capital</td><td>20</td><td>Latest annual operating income / average of current and previous annual debt + equity. Linear from zero points at 0% to full points at 25%. This is a pre-tax measure, not after-tax ROIC.</td></tr>
+<tr><td>Three-year operating margin</td><td>15</td><td>Median operating income / revenue across the latest three aligned annual periods; scored relative to peers.</td></tr>
+<tr><td>Three-year free-cash-flow margin</td><td>15</td><td>Median free cash flow / revenue across those three periods; scored relative to peers.</td></tr>
+<tr><td>Cash-flow consistency</td><td>10</td><td>Fraction of those three periods with strictly positive free cash flow × 10.</td></tr>
+<tr><td>Net debt / EBITDA</td><td>15</td><td>(Latest annual debt − cash and short-term investments) / annual EBITDA. Full points at ≤0×; zero at ≥4×; linear between. Known nonpositive EBITDA earns zero.</td></tr>
+<tr><td>Annualized revenue growth</td><td>10</td><td>Linear from zero at −5% to full points at +20%.</td></tr>
+<tr><td>Annualized diluted EPS growth</td><td>15</td><td>Linear from zero at 0% to full points at +25%. All three EPS observations must be positive for CAGR; a known nonpositive year earns zero. Missing EPS remains unscored.</td></tr>
+</tbody></table></div><p>Growth = ((latest / earliest)^(1 / elapsed years) − 1) × 100. Three annual reports span approximately two years between endpoints; each adjacent year-end gap must be 300–430 days. EPS reflects diluted shares where the provider supplies them.</p></article>
+<article class="panel"><h2>Opportunity · 100 points</h2><div class="table-scroll"><table><thead><tr><th>Factor</th><th>Weight</th><th>Definition</th></tr></thead><tbody>
+<tr><td>Annual earnings yield</td><td>35</td><td>Latest aligned annual net income / current market capitalization × 100.</td></tr>
+<tr><td>Annual free-cash-flow yield</td><td>35</td><td>Latest aligned annual free cash flow / current market capitalization × 100.</td></tr>
+<tr><td>Annual EBITDA / enterprise value</td><td>30</td><td>Latest aligned annual EBITDA / simplified enterprise value × 100. Simplified EV = market capitalization + latest annual debt − cash and short-term investments.</td></tr>
+</tbody></table></div><p>Each yield is scored against peers using the rule below. Known negative earnings or cash flow earn zero points for that yield; they are not a missing-data error. Positive denominators and matching financial/quote currencies are required. Simplified EV omits preferred equity and noncontrolling interests and uses annual balance-sheet values, so it can differ from published EV.</p><p>Earnings growth appears only in Quality. Analyst targets, trailing/forward P/E, beta and six-month price return are unscored context. Valuation factors are related to each other, and the two overall scores are not statistically independent.</p></article>
+<article class="panel"><h2>How peer comparisons work</h2><p>For each peer-scored factor, first look for at least eight other companies in the same industry. If that is unavailable, use at least eight in the same sector. Exclude the company itself. References use the same metric definitions and a positive median; valid negative values remain in the sample.</p><p><strong>Points = weight × clamp(company value / peer median / 2, 0, 1).</strong> The median earns half the points; twice the median or more earns all points. Nonpositive values earn zero. Linear scoring removes abrupt threshold jumps, but may still compress extreme values at the bounds.</p><p>Each report identifies the comparison group, peer tickers, count, median, reference date, and range of fiscal year ends. Annual statements must be no older than 550 days; valuation peers also need market data within seven days. Stored peer references expire after eight days.</p><p>The universe is a manually selected 109-company U.S.-listed research sample, not a market index or a representative stock-market census. Industry coverage is uneven; sector fallbacks can compare different business models. Fiscal year ends can differ. Banks, insurers and real-estate businesses need separate models and are not rated. Peer-relative cheapness alone does not establish fair value.</p></article>
+<article class="panel"><h2>Dates, missing data and evidence</h2><p>Core inputs come from annual income, cash-flow and balance-sheet statements aligned to identical period-end dates. Free cash flow is the provider line or operating cash flow minus absolute capital expenditure. EBITDA uses the provider line (normalized EBITDA if the standard line is absent), or operating income plus depreciation/amortization when available. These fallbacks can limit accounting comparability.</p><p>Quality and Opportunity each require all their own components. Neither substitutes neutral points for unknown values. Quality can remain available when market/valuation data is missing; Opportunity can remain available when a longer quality history is missing. The report shows what is missing for each score.</p><p>A full score requires recent aligned annual data. Opportunity also requires a positive price and market capitalization, a price-history date within seven days, and matching financial and quote currencies. Provider data can be revised; retrieval dates are not original publication dates. SEC and company links are verification resources, not a claim that filings have been read automatically.</p></article>
+<article class="panel"><h2>Weekly publication and validation</h2><p>The weekly research update is scheduled for Sunday at 23:17 UTC. It refreshes the research universe and publishes only when at least 80% of companies return reports and at least 60% have both scores complete. A failed refresh retains the previous snapshot. Zero screen matches is a valid result and never triggers looser thresholds.</p><p>The default list places complete score pairs in combined-score order, followed by partial reports. Filters and alternate sorts help explore other candidates. Pagination and report links retain their snapshot identifier. Snapshots older than eight days are visibly marked outdated.</p><p>Automated tests check calculation behavior, missing-data handling, persistence and publication safeguards. They do not prove investment performance. Historical validation would need point-in-time fundamentals, a survivorship-aware universe, delisted stocks, transaction costs, an appropriate benchmark and an untouched evaluation period.</p><p>Last reviewed {{ last_reviewed }}.</p></article>
+</section>{% endblock %}
