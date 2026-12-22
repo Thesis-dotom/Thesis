@@ -11,6 +11,10 @@ import weekly_feed as feed
 def pair():
     now = utcnow()
     reports = {f"T{i}": report(f"T{i}") for i in range(12)}
+    # The source statements and prices must exist before each publication.
+    for r in reports.values():
+        r["annual_period_end"] = (now - timedelta(days=60)).isoformat()
+        r["market_data_as_of"] = (now - timedelta(hours=12)).isoformat()
     current = prepare_snapshot(deepcopy(reports), list(reports), now=now - timedelta(hours=10))
     update = prepare_snapshot(reports, list(reports), current, now=now)
     return current, update, now
@@ -57,3 +61,18 @@ def test_failed_connection_keeps_saved_data(tmp_path, monkeypatch):
     monkeypatch.setattr(feed, "_download", offline)
     feed._refresh({}, tmp_path)
     assert path.read_text() == "original"
+
+
+def test_tampered_points_cannot_pass_an_unchanged_ranking(tmp_path):
+    current, update, now = pair()
+    update["rankings"][0]["combined"] += 1
+    assert not feed.accept_update(update, current, tmp_path, now)
+    assert not (tmp_path / 'recommendations.json').exists()
+
+
+def test_stale_prices_make_a_recently_generated_list_historical(tmp_path, monkeypatch):
+    import recommendations as rec
+    current, update, now = pair()
+    update["oldest_quote"] = (now - timedelta(days=6)).isoformat()
+    assert rec.is_stale(update)
+    assert not feed.accept_update(update, current, tmp_path, now)

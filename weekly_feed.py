@@ -8,7 +8,7 @@ import time
 
 import requests
 
-from scoring import MODEL_VERSION, age_days, utcnow
+from scoring import MODEL_VERSION, MAX_QUOTE_DAYS, age_days, utcnow
 
 SOURCE = "https://raw.githubusercontent.com/Thesis-dotom/ThesisRailway/main/data/recommendations.json"
 MAX_BYTES = 8 * 1024 * 1024
@@ -35,7 +35,7 @@ def accept_update(raw, current, directory, now=None):
     if raw.get("model_version") != MODEL_VERSION or raw.get("universe") != current["universe"]:
         return False
     age = age_days(raw.get("generated_at"), now)
-    if not 0 <= age <= 8 or age >= age_days(current["generated_at"], now):
+    if not 0 <= age <= MAX_QUOTE_DAYS or age >= age_days(current["generated_at"], now):
         return False
     stamp = datetime.fromisoformat(raw["generated_at"])
     if stamp.tzinfo is None or not isinstance(raw.get("reports"), dict):
@@ -48,6 +48,14 @@ def accept_update(raw, current, directory, now=None):
         return False
     for key in ("rankings", "recommendations"):
         if [r["symbol"] for r in rebuilt[key]] != [r["symbol"] for r in raw[key]]:
+            return False
+    if not 0 <= age_days(rebuilt.get("oldest_quote"), now) <= MAX_QUOTE_DAYS:
+        return False
+    for key in ("ttm_count", "matched_eps_count", "oldest_quote", "newest_quote"):
+        if raw.get(key) != rebuilt.get(key):
+            return False
+    for expected, actual in zip(raw["rankings"], rebuilt["rankings"]):
+        if any(expected.get(k) != actual.get(k) for k in ("quality", "opportunity", "combined", "screen_match")):
             return False
     path = Path(directory)
     atomic_write(path / "history" / (rebuilt["id"] + ".json"), rebuilt)
@@ -68,5 +76,5 @@ def schedule_update(current, directory):
     with _lock:
         if time.monotonic() < _next_check:
             return
-        _next_check = time.monotonic() + 3600
+        _next_check = time.monotonic() + 900
         threading.Thread(target=_refresh, args=(current, directory), daemon=True).start()
