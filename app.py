@@ -18,7 +18,7 @@ from company_lookup import company_catalog, matching_companies, resolve_company
 from financials import extract_annual, reuse_filed_eps
 from market_inputs import quote_time, quarterly_rows
 from eps_data import verify_eps, needs_eps, request_eps
-from research import scenario_matrix, PRICE_CHANGES, STRESSES
+from research import scenario_matrix, PRICE_CHANGES, STRESSES, CUSTOM_CASE
 from scoring import current_quote, age_days
 from valuation import rebuild_inputs
 
@@ -27,7 +27,7 @@ app = Flask(__name__)
 app.add_template_filter(score_text, "score_text")
 app.jinja_env.globals["current_model"] = MODEL_VERSION
 
-APP_VERSION = "1.5.1"
+APP_VERSION = "1.5.2"
 LAST_REVIEWED = "December 22, 2026"
 REPORT_CACHE_TTL_SECONDS = 300
 REPORT_CACHE: dict[str, tuple[float, dict]] = {}
@@ -635,8 +635,15 @@ def search():
             report = refresh_report(query)
         else:
             report = get_cached_report(query)
+        test_price = clean_number(request.args.get("test_price"))
+        stress = request.args.get("stress", default=20, type=int)
+        invalid_price = "test_price" in request.args and not (test_price and .01 <= test_price <= 10_000_000)
+        if invalid_price:
+            test_price = None
         return render_template("index.html", report=report, error=None, query=query,
-                               scenarios=scenario_matrix(report), price_steps=PRICE_CHANGES, stresses=STRESSES)
+                               scenarios=scenario_matrix(report, price=test_price), price_steps=PRICE_CHANGES,
+                               stresses=STRESSES, test_price=test_price, custom_case=CUSTOM_CASE,
+                               invalid_price=invalid_price, selected_stress=stress if stress in STRESSES else 20)
     except SearchUnavailable as exc:
         return render_template("index.html", report=None, error=str(exc), query=query), 503
     except ValueError as exc:

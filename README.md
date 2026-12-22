@@ -1,8 +1,11 @@
-# Thesis 1.5.0
+# Thesis 1.5.2
 
 Thesis is a Flask site for company research. Model 3.2 calculates Quality and Opportunity separately. All rankings and screening decisions use unrounded scores. The methodology page shows the growth formula, examples and data requirements.
 
 ## Evaluations in 1.5
+
+- The saved universe includes 128 companies. Industry-based ratings get an additional sector comparison where coverage allows. The score and rank still use the original group. A change in screen status is flagged. Four-quarter windows older than 120 days get a separate notice.
+- Visitors can enter an exact scenario price and select an earnings decline. Provider rate limits pause new live requests for five minutes per web worker while dated reports remain available.
 
 - Annual Quality still uses three aligned years. Opportunity uses four consecutive quarters when newer and complete, with the most recent cash and debt balances. The fiscal-year fallback is labeled. See `valuation.py`.
 - For valuation yields only, full credit starts at the higher of twice the peer median or the peer 90th percentile. Quality ≥60 and combined ≥150 remain the unrounded thresholds. A 20% stress case and company-specific flags are separate from scoring.
